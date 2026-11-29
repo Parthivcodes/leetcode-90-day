@@ -2,10 +2,14 @@
   "date": "2026-11-29",
   "at": "2026-11-29T11:47:00.306475+00:00",
   "calendar_timezone": "UTC",
-  "status": "submitted",
+  "status": "accepted",
   "rejected_attempts": [],
   "day": 67,
   "slug": "is-subsequence",
   "code_sha256": "14f4b42a77fa9e34575560795d9d509b16e4e546bf761676d665230ce5c9a60f",
-  "submission_id": 2205767947
+  "submission_id": 2205767947,
+  "verdict": {
+    "status_code": 10,
+    "status_msg": "Accepted"
+  }
 }
