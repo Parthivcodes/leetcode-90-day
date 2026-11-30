@@ -2,9 +2,10 @@
   "date": "2026-11-30",
   "at": "2026-11-30T13:21:54.869032+00:00",
   "calendar_timezone": "UTC",
-  "status": "reserved",
+  "status": "submitted",
   "rejected_attempts": [],
   "day": 68,
   "slug": "reverse-vowels-of-a-string",
-  "code_sha256": "78f09472b73af7c4bf3bf526440dda95c4370d14e4c7a688bd762231eeefdd48"
+  "code_sha256": "78f09472b73af7c4bf3bf526440dda95c4370d14e4c7a688bd762231eeefdd48",
+  "submission_id": 2206472536
 }
