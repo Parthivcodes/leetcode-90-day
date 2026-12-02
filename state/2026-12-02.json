@@ -2,10 +2,14 @@
   "date": "2026-12-02",
   "at": "2026-12-02T04:18:16.638748+00:00",
   "calendar_timezone": "UTC",
-  "status": "submitted",
+  "status": "accepted",
   "rejected_attempts": [],
   "day": 72,
   "slug": "zigzag-conversion",
   "code_sha256": "fbe8919dacf3abf1750827e4129fb32cf5bb55dfd4b58d615194b055a00d9ff3",
-  "submission_id": 2207603977
+  "submission_id": 2207603977,
+  "verdict": {
+    "status_code": 10,
+    "status_msg": "Accepted"
+  }
 }
