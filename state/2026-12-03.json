@@ -2,9 +2,10 @@
   "date": "2026-12-03",
   "at": "2026-12-03T08:55:41.148454+00:00",
   "calendar_timezone": "UTC",
-  "status": "reserved",
+  "status": "submitted",
   "rejected_attempts": [],
   "day": 73,
   "slug": "string-compression",
-  "code_sha256": "455bf8567da109813d040dbace36d75fb7c0653f7c76c58dc65c19df92a4b301"
+  "code_sha256": "455bf8567da109813d040dbace36d75fb7c0653f7c76c58dc65c19df92a4b301",
+  "submission_id": 2208507084
 }
