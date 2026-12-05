@@ -2,10 +2,14 @@
   "date": "2026-12-05",
   "at": "2026-12-05T11:44:43.332718+00:00",
   "calendar_timezone": "UTC",
-  "status": "submitted",
+  "status": "accepted",
   "rejected_attempts": [],
   "day": 75,
   "slug": "permutation-in-string",
   "code_sha256": "23370f596fb54b55fd802532004338ffd442a1b334e9d2b6a66fa4970379ba0c",
-  "submission_id": 2209949447
+  "submission_id": 2209949447,
+  "verdict": {
+    "status_code": 10,
+    "status_msg": "Accepted"
+  }
 }
