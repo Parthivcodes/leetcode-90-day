@@ -2,9 +2,10 @@
   "date": "2026-12-06",
   "at": "2026-12-06T11:42:37.722087+00:00",
   "calendar_timezone": "UTC",
-  "status": "reserved",
+  "status": "submitted",
   "rejected_attempts": [],
   "day": 79,
   "slug": "next-greater-element-i",
-  "code_sha256": "7f9825de2dd11863cd1e61d54de6c833fdb3ec3ce016a8bc546bb68fb788ffcf"
+  "code_sha256": "7f9825de2dd11863cd1e61d54de6c833fdb3ec3ce016a8bc546bb68fb788ffcf",
+  "submission_id": 2210734715
 }
