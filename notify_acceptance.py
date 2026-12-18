@@ -31,7 +31,8 @@ def notify(repo, branch, token, day, run_url, request=request_json):
     title = f'LeetCode Accepted {day}: {slug}'
     # A durable GitHub issue is both notification and deduplication record.
     # Workflow concurrency serializes backup runs; never retry a POST here.
-    for page in range(1, 21):
+    page = 1
+    while True:
         issues = request(f'{base}/issues?state=all&per_page=100&page={page}', headers)
         if not isinstance(issues, list):
             raise Stop('Notification history unavailable.')
@@ -40,8 +41,7 @@ def notify(repo, branch, token, day, run_url, request=request_json):
             return
         if len(issues) < 100:
             break
-    else:
-        raise Stop('Notification history exceeds safe lookup limit.')
+        page += 1
     body = (f'@Parthivcodes Your LeetCode submission was **Accepted** for **{day} UTC**.\n\n'
             f'Problem: **{slug}** (C++).\n\n'
             f'[View accepted submission](https://leetcode.com/submissions/detail/{submission}/)\n\n'

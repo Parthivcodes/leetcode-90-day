@@ -1,4 +1,5 @@
-# Daily C++ practice � ongoing
+# Ongoing daily C++ practice
+
 
 Prepared for **Parthivcodes**. [Open the initial 90-question queue](ROADMAP.md).
 
@@ -11,7 +12,15 @@ Prepared for **Parthivcodes**. [Open the initial 90-question queue](ROADMAP.md).
 | 76–90 | Stacks and Queues | 15 |
 | 91–98 | Math reserve | 8 |
 
-90 original C++ solutions plus 8 reserve problems, easy and medium only. The live runner also checks the current LeetCode difficulty and premium status before submitting. There are no AI calls, paid dependencies, Render services, or ChatGPT automations.
+90 original C++ solutions plus 8 reserve problems, easy and medium only. The live runner also checks the current LeetCode difficulty and premium status before submitting. The prepared problems have priority. There is no end date or lifetime problem limit.
+
+## After the prepared queue
+
+The runner repeats the table above in order using the topic tags and counts in `config.json`. It scans the current LeetCode catalog, favors easy questions within each page, skips attempted questions, and advances past depleted topics. A daily record stores the next rotation position so a new runner can resume. If all topics are depleted, the schedule checks again on future runs. The number of distinct eligible problems depends on LeetCode.
+
+For new problems only, Ollama runs Qwen2.5 Coder 7B in a local Docker container on the GitHub runner. It receives the problem description and C++ stub. No ChatGPT quota or paid API key is needed. Generated solutions can fail and do not have the prepared queue’s sample tests. The normal verdict and fallback rules apply. The separate continuation check verifies anonymous catalog access and generation without submitting code.
+
+To pause, set `ENABLE_SUBMISSIONS` to `false` under Settings → Secrets and variables → Actions → Variables. Set it back to `true` to resume. Keep the original start date and state files.
 
 This tracks accepted practice on your custom roadmap. Only solving the designated LeetCode Daily Challenge counts toward that challenge streak. A different problem cannot substitute for it.
 
@@ -39,14 +48,12 @@ The primary daily run is **08:35 IST**, with backups at **12:35, 18:35, 21:35, 2
 - Final wrong answers, compile errors, runtime errors, and resource-limit verdicts allow a different question. Expired sessions, HTTP failures, and unknown responses stop the run. Investigate failures in Actions; refresh expired credentials directly in GitHub secrets.
 - No catch-up batches. Missing a day leaves the queue unchanged. Each available day uses the next unseen problem, not a calendar-indexed problem.
 - Complete authenticated submission history and per-problem status are checked before selection. Historical bot reservations also exclude uncertain attempts. If history cannot be verified, no submission is sent.
-- The initial queue contains 90 prepared solutions. Append new unique easy/medium problems and tested C++ solutions to `roadmap.json` in the desired topic order; `day` is a sequential queue position. The next topic sequence is awaiting your instructions. Repeating a topic must use new problems.
-- If the prepared queue is exhausted, the run fails with a clear message so failure notifications can alert you. The schedule stays enabled, but cannot submit until new solutions are added.
 - Do not delete or edit ledger records or change `START_DATE` during the run. Doing so can defeat the daily limit.
 - The bot cannot prevent you from submitting manually after it runs, or eliminate a race with a simultaneous manual submission. Avoid submitting manually around the scheduled time if the account-wide limit must remain one.
 
 ## Free execution and reliability
 
-The daily job refuses to execute if the repository is not public. No artifacts, caches, paid notification services, AI calls, or larger runners are added.
+The daily job refuses to execute if the repository is not public. No artifacts, caches, paid notification services, or larger runners are added.
 
 Use this **public repository** with standard `ubuntu-latest` hosted runners. Those runners are free for public repositories; larger runners and paid services are not used. Secrets remain in GitHub's secret storage. Do not change to private runners, paid services, or a private repository without reviewing the free allowance first.
 

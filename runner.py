@@ -312,6 +312,7 @@ def run_live(config, plan, now, lc, ledger, manual=False):
         raise Stop('Outside submission window (03:05 to midnight UTC); no submission.')
 
     used = previously_reserved()
+    invalid_drafts = 0
     while len(rejected) < MAX_DAILY_ATTEMPTS:
         excluded = used | {attempt['slug'] for attempt in rejected}
         if rejected:
@@ -324,12 +325,28 @@ def run_live(config, plan, now, lc, ledger, manual=False):
                   'verified_accepted': not allowed, 'rejected_attempts': rejected.copy()}
         if allowed:
             if 'rotation_next' in problem:
-                code = continuation.generate(question)
-                record.update(rotation_next=problem['rotation_next'], topic=problem['topic'])
-                _, completed = lc.submission_history(config['username'], datetime.now(timezone.utc))
+                try:
+                    code = continuation.generate(question)
+                except ValueError:
+                    invalid_drafts += 1
+                    if invalid_drafts >= 3:
+                        raise Stop('Three invalid C++ drafts. No further generation this run.')
+                    used.add(problem['slug'])
+                    print('Invalid C++ draft. Trying a different question.')
+                    continue
+                current = now + timedelta(seconds=time.monotonic() - started)
+                if current.astimezone(timezone.utc).date().isoformat() != key[:-5]:
+                    raise Stop('UTC date changed while preparing a solution.')
+                history, completed = lc.submission_history(config['username'], current)
                 if completed:
+                    record.update(status='skipped-existing-submission', verified_accepted=True)
+                    ledger.write(key, record, saved)
                     print('Accepted during generation. No submission sent.')
                     return
+                if problem['slug'] in history:
+                    used.add(problem['slug'])
+                    continue
+                record.update(rotation_next=problem['rotation_next'], topic=problem['topic'])
             else:
                 code = (ROOT / problem['solution']).read_text()
             record.update(day=problem['day'], slug=problem['slug'],
