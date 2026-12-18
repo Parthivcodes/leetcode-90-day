@@ -2,11 +2,15 @@
   "date": "2026-12-18",
   "at": "2026-12-18T12:24:24.551392+00:00",
   "calendar_timezone": "UTC",
-  "status": "submitted",
+  "status": "accepted",
   "verified_accepted": false,
   "rejected_attempts": [],
   "day": 80,
   "slug": "baseball-game",
   "code_sha256": "46137c8ceefa5d087b5edf3c2e112f98c8f819762d5fb39cbc02e66724cf719d",
-  "submission_id": 2219816063
+  "submission_id": 2219816063,
+  "verdict": {
+    "status_code": 10,
+    "status_msg": "Accepted"
+  }
 }
