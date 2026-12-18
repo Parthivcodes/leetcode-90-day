@@ -7,7 +7,7 @@ import time
 from urllib.request import Request, urlopen
 
 CATALOG = """query($skip:Int!, $filters:QuestionListFilterInput!) {
-  problemsetQuestionList(categorySlug:"",limit:100,skip:$skip,filters:$filters) {
+  problemsetQuestionList:questionList(categorySlug:"",limit:100,skip:$skip,filters:$filters) {
     total:totalNum questions:data { number:questionFrontendId slug:titleSlug
       difficulty paid:isPaidOnly status topicTags {slug} }
   }
