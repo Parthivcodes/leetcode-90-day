@@ -718,5 +718,69 @@
     "slug": "minimum-remove-to-make-valid-parentheses",
     "difficulty": "Medium",
     "solution": "solutions/90-minimum-remove-to-make-valid-parentheses.cpp"
+  },
+  {
+    "day": 91,
+    "topic": "Math reserve",
+    "number": 2235,
+    "slug": "add-two-integers",
+    "difficulty": "Easy",
+    "solution": "solutions/91-add-two-integers.cpp"
+  },
+  {
+    "day": 92,
+    "topic": "Math reserve",
+    "number": 2413,
+    "slug": "smallest-even-multiple",
+    "difficulty": "Easy",
+    "solution": "solutions/92-smallest-even-multiple.cpp"
+  },
+  {
+    "day": 93,
+    "topic": "Math reserve",
+    "number": 2469,
+    "slug": "convert-the-temperature",
+    "difficulty": "Easy",
+    "solution": "solutions/93-convert-the-temperature.cpp"
+  },
+  {
+    "day": 94,
+    "topic": "Math reserve",
+    "number": 2652,
+    "slug": "sum-multiples",
+    "difficulty": "Easy",
+    "solution": "solutions/94-sum-multiples.cpp"
+  },
+  {
+    "day": 95,
+    "topic": "Math reserve",
+    "number": 2485,
+    "slug": "find-the-pivot-integer",
+    "difficulty": "Easy",
+    "solution": "solutions/95-find-the-pivot-integer.cpp"
+  },
+  {
+    "day": 96,
+    "topic": "Math reserve",
+    "number": 258,
+    "slug": "add-digits",
+    "difficulty": "Easy",
+    "solution": "solutions/96-add-digits.cpp"
+  },
+  {
+    "day": 97,
+    "topic": "Math reserve",
+    "number": 1281,
+    "slug": "subtract-the-product-and-sum-of-digits-of-an-integer",
+    "difficulty": "Easy",
+    "solution": "solutions/97-subtract-the-product-and-sum-of-digits-of-an-integer.cpp"
+  },
+  {
+    "day": 98,
+    "topic": "Math reserve",
+    "number": 1342,
+    "slug": "number-of-steps-to-reduce-a-number-to-zero",
+    "difficulty": "Easy",
+    "solution": "solutions/98-number-of-steps-to-reduce-a-number-to-zero.cpp"
   }
 ]

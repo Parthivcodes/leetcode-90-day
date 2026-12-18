@@ -5,6 +5,9 @@ on:
     - cron: '5 7 * * *' # 12:35 IST backup
     - cron: '5 13 * * *' # 18:35 IST backup
     - cron: '5 16 * * *' # 21:35 IST backup
+    - cron: '17 18 * * *' # 23:47 IST
+    - cron: '17 21 * * *' # 02:47 IST
+    - cron: '7 23 * * *' # 04:37 IST
     - cron: '5 1 * * *' # 06:35 IST audit of yesterday (never submits)
   workflow_dispatch:
     inputs:

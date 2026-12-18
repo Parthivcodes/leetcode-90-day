@@ -23,6 +23,9 @@ REJECTION_VERDICTS = {
 class Stop(RuntimeError):
     pass
 
+class Ineligible(Stop):
+    """Only this candidate is unavailable."""
+
 class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         return None
@@ -77,7 +80,7 @@ def previously_reserved():
         try:
             record = json.loads(path.read_text())
             status = record['status']
-            if status in ('reserved', 'submitted', 'accepted', 'needs-review', 'rejected'):
+            if status != 'skipped-existing-submission' or record.get('verified_accepted') and 'slug' in record:
                 slug = record['slug']
                 if not isinstance(slug, str) or not slug:
                     raise ValueError()
@@ -131,7 +134,7 @@ class LeetCode:
         if not status or status.get('isSignedIn') is not True or status.get('username', '').lower() != username.lower():
             raise Stop('LeetCode session is expired or belongs to a different username.')
         used, ids = set(), set()
-        today = False
+        today = pending = False
         # Exhaust all pages, not only recent/accepted submissions. Fail closed
         # if history is unavailable, malformed, repeats, or exceeds the bound.
         offset = 0
@@ -153,21 +156,29 @@ class LeetCode:
                     raise Stop('Submission history is incomplete or repeated; selection blocked.') from None
                 ids.add(ident)
                 used.add(slug)
-                today |= (stamp.date() == now.astimezone(timezone.utc).date()
-                          and (ident not in rejected_ids or submission.get('statusDisplay') not in REJECTION_VERDICTS))
+                if stamp.date() == now.astimezone(timezone.utc).date():
+                    verdict = submission.get('statusDisplay')
+                    if verdict == 'Accepted':
+                        today = True
+                    elif verdict not in REJECTION_VERDICTS and ident not in rejected_ids:
+                        pending = True
             if not history['hasNext']:
+                if pending and not today:
+                    raise Stop('Pending or unknown verdict in history. Check again on the next run.')
                 return used, today
             offset += len(submissions)
         raise Stop('Submission history exceeds 500 pages; selection blocked rather than risking a repeat.')
 
     def question_details(self, problem):
         question = self.graphql('query($slug:String!){question(titleSlug:$slug){questionId questionFrontendId titleSlug status difficulty isPaidOnly codeSnippets{langSlug code}}}', {'slug': problem['slug']})['question']
-        if not question or question.get('titleSlug') != problem['slug'] or str(question.get('questionFrontendId')) != str(problem['number']):
-            raise Stop('Problem identity could not be verified.')
+        if question is None:
+            raise Ineligible('Question unavailable.')
+        if question.get('titleSlug') != problem['slug'] or str(question.get('questionFrontendId')) != str(problem['number']):
+            raise Ineligible('Problem identity could not be verified.')
         if question.get('difficulty') not in ('Easy', 'Medium') or question.get('isPaidOnly') is not False:
-            raise Stop('Hard, premium, or unverified problem: submission blocked.')
+            raise Ineligible('Hard, premium, or unverified problem: submission blocked.')
         if not any(x.get('langSlug') == 'cpp' for x in question.get('codeSnippets', [])):
-            raise Stop('C++ is not available for this problem.')
+            raise Ineligible('C++ is not available for this problem.')
         if 'status' not in question or question['status'] not in (None, 'ac', 'notac'):
             raise Stop('Problem submission status could not be verified.')
         return question
@@ -181,7 +192,11 @@ class LeetCode:
         for problem in plan:
             if problem['slug'] in used:
                 continue
-            question = self.question_details(problem)
+            try:
+                question = self.question_details(problem)
+            except Ineligible as exc:
+                print(f"Skipping queue position {problem['day']}: {exc}")
+                continue
             # Status also catches solved/attempted problems omitted from history.
             if question['status'] is not None:
                 continue
@@ -206,6 +221,15 @@ class LeetCode:
         return {'status_code': None, 'status_msg': 'Pending; inspect LeetCode manually'}
 
 
+def classify(verdict):
+    code = verdict.get('status_code')
+    if code == 10:
+        return 'accepted'
+    if type(code) is int and code > 0 and verdict.get('status_msg') in REJECTION_VERDICTS:
+        return 'rejected'
+    return 'needs-review'
+
+
 def read_daily_record(saved, key):
     try:
         record = json.loads(base64.b64decode(saved['content']).decode())
@@ -218,7 +242,7 @@ def read_daily_record(saved, key):
 
 def require_completed(saved, key):
     record = read_daily_record(saved, key)
-    if record.get('status') not in ('accepted', 'skipped-existing-submission'):
+    if record.get('status') != 'accepted' and not (record.get('status') == 'skipped-existing-submission' and record.get('verified_accepted') is True):
         raise Stop(f'Unconfirmed daily record {key}; inspect Actions and LeetCode. No retry.')
     return record
 
@@ -246,6 +270,24 @@ def run_live(config, plan, now, lc, ledger, manual=False):
     rejected = []
     if saved is not None:
         previous = read_daily_record(saved, key)
+        if previous.get('status') in ('submitted', 'needs-review', 'reserved'):
+            _, accepted = lc.submission_history(config['username'], now)
+            ident = previous.get('submission_id')
+            if type(ident) is int and ident > 0:
+                verdict = lc.verdict(ident)
+                status = classify(verdict)
+                if status == 'accepted' or (status == 'rejected' and not accepted):
+                    previous.update(status=status, verdict=verdict)
+                    saved = ledger.write(key, previous, saved)
+                    if status == 'accepted':
+                        print('Earlier attempt accepted.')
+                        return
+            if accepted:
+                previous.update(status='skipped-existing-submission', verified_accepted=True)
+                ledger.write(key, previous, saved)
+                return
+            if previous['status'] != 'rejected':
+                raise Stop('Unresolved send. Check LeetCode manually before the UTC deadline.')
         if previous.get('status') == 'rejected':
             rejected = previous.get('rejected_attempts', []) + [
                 {k: previous[k] for k in ('slug', 'submission_id', 'verdict')}
@@ -256,11 +298,11 @@ def run_live(config, plan, now, lc, ledger, manual=False):
                    for attempt in rejected):
                 raise Stop('Unverified rejection in the daily record; no retry.')
         else:
-            require_completed(saved, key)
-            if previous['status'] == 'accepted' or previous.get('calendar_timezone') == 'UTC':
+            if previous.get('status') != 'skipped-existing-submission' or previous.get('verified_accepted') is True:
+                require_completed(saved, key)
                 print('Today already completed; no submission.')
                 return
-            print('Rechecking legacy IST skip against LeetCode UTC history.')
+            print('Rechecking unverified skip against LeetCode UTC history.')
     if not in_window(now) and not manual:
         raise Stop('Outside submission window (03:05 to midnight UTC); no submission.')
 
@@ -274,7 +316,7 @@ def run_live(config, plan, now, lc, ledger, manual=False):
             problem, question, allowed = lc.next_problem(config['username'], plan, now, excluded)
         record = {'date': key[:-5], 'at': now.isoformat(), 'calendar_timezone': 'UTC',
                   'status': 'reserved' if allowed else 'skipped-existing-submission',
-                  'rejected_attempts': rejected.copy()}
+                  'verified_accepted': not allowed, 'rejected_attempts': rejected.copy()}
         if allowed:
             code = (ROOT / problem['solution']).read_text()
             record.update(day=problem['day'], slug=problem['slug'],
@@ -287,16 +329,13 @@ def run_live(config, plan, now, lc, ledger, manual=False):
         if not allowed:
             print('Existing submission today; queue is unchanged.')
             return
+        if (now.astimezone(timezone.utc) + timedelta(seconds=time.monotonic()-started+35)).date().isoformat() != key[:-5]:
+            raise Stop('Too close to UTC midnight to safely send.')
         submission_id = lc.submit_once(question, problem, code)
         record.update(status='submitted', submission_id=submission_id)
         saved = ledger.write(key, record, saved)
         verdict = lc.verdict(submission_id)
-        if verdict['status_code'] == 10:
-            status = 'accepted'
-        elif verdict['status_code'] is not None and verdict['status_msg'] in REJECTION_VERDICTS:
-            status = 'rejected'
-        else:
-            status = 'needs-review'
+        status = classify(verdict)
         record.update(status=status, verdict=verdict)
         saved = ledger.write(key, record, saved)
         print(f"{problem['slug']}: {verdict['status_msg']}")
@@ -365,5 +404,8 @@ if __name__ == '__main__':
     try:
         main()
     except (Stop, ValueError) as exc:
+        if isinstance(exc, Stop) and os.getenv('GITHUB_ACTIONS'):
+            message = str(exc).replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+            print(f'::error::{message}')
         print(f'Stopped: {exc}', file=sys.stderr)
         sys.exit(1)

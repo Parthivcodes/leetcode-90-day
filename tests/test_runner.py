@@ -29,6 +29,8 @@ class FakeLC:
     def __init__(self, allowed=True, crash=False, accepted=True):
         self.allowed, self.crash, self.accepted = allowed, crash, accepted
         self.submitted = 0
+    def submission_history(self, *args):
+        return set(), False
     def next_problem(self, username, plan, now, used, rejected_ids=()):
         return next(p for p in plan if p['slug'] not in used), {'questionId': '206'}, self.allowed
     def submit_once(self, *args):
@@ -49,9 +51,9 @@ class RunnerTests(unittest.TestCase):
         self.reserved.start()
         self.addCleanup(self.reserved.stop)
 
-    def test_exact_90_unique_easy_medium(self):
-        self.assertEqual(len(self.plan), 90)
-        self.assertEqual(len({p['number'] for p in self.plan}), 90)
+    def test_unique_easy_medium(self):
+        self.assertGreaterEqual(len(self.plan), 90)
+        self.assertEqual(len({p['number'] for p in self.plan}), len(self.plan))
         self.assertNotIn('Hard', {p['difficulty'] for p in self.plan})
 
     def test_calendar_boundaries(self):
@@ -126,6 +128,41 @@ class RunnerTests(unittest.TestCase):
             runner.run_live(self.config,self.plan,self.now,lc,self.ledger)
         self.assertEqual(lc.submitted,1)
 
+    def test_pending_then_rejected_switches_once(self):
+        lc = FakeLC()
+        with patch.object(lc, 'verdict', side_effect=[
+            {'status_code': None, 'status_msg': 'Pending'},
+            {'status_code': 11, 'status_msg': 'Wrong Answer'},
+            {'status_code': 10, 'status_msg': 'Accepted'},
+        ]):
+            with self.assertRaises(runner.Stop):
+                runner.run_live(self.config, self.plan, self.now, lc, self.ledger)
+            runner.run_live(self.config, self.plan, self.now, lc, self.ledger)
+        self.assertEqual(lc.submitted, 2)
+        self.assertEqual(self.ledger.records['2026-10-27.json']['slug'], self.plan[1]['slug'])
+
+    def test_pending_then_accepted_never_resends(self):
+        lc = FakeLC()
+        with patch.object(lc, 'verdict', side_effect=runner.Stop('timeout')):
+            with self.assertRaises(runner.Stop):
+                runner.run_live(self.config, self.plan, self.now, lc, self.ledger)
+        runner.run_live(self.config, self.plan, self.now, lc, self.ledger)
+        self.assertEqual(lc.submitted, 1)
+        self.assertEqual(self.ledger.records['2026-10-27.json']['status'], 'accepted')
+
+    def test_rejection_does_not_complete_day(self):
+        row = dict(id='3', titleSlug='elsewhere', timestamp=int(self.now.timestamp()), statusDisplay='Wrong Answer')
+        self.assertTrue(self.preflight(history={'submissions_dump':[row]})[2])
+        row['statusDisplay'] = 'Pending'
+        with self.assertRaises(runner.Stop):
+            self.preflight(history={'submissions_dump':[row]})
+
+    def test_unavailable_problem_does_not_block_next(self):
+        lc = runner.LeetCode('test', 'test')
+        with patch.object(lc, 'submission_history', return_value=(set(), False)), patch.object(
+                lc, 'question_details', side_effect=[runner.Ineligible('Unavailable'), {'status':None}]):
+            self.assertEqual(lc.next_problem('user', self.plan, self.now, set())[0], self.plan[1])
+
     def test_no_expiry_after_90_days(self):
         lc = FakeLC()
         runner.run_live(self.config,self.plan,self.now.replace(year=2027),lc,self.ledger)
@@ -194,7 +231,7 @@ class RunnerTests(unittest.TestCase):
         result = history if history is not None else {'submissions_dump': []}
         converted = {'submissions': result['submissions_dump'], 'hasNext': result.get('has_next', False)} if 'submissions_dump' in result else result
         with patch.object(client,'graphql',side_effect=[{'userStatus':user},{'submissionList':converted},{'question':question}]):
-            return client.next_problem('GandhiSmit06',self.plan,self.now,set())
+            return client.next_problem('GandhiSmit06',self.plan[:1],self.now,set())
 
     def test_preflight_rejects_hard(self):
         with self.assertRaises(runner.Stop):
@@ -222,8 +259,8 @@ class RunnerTests(unittest.TestCase):
         with self.assertRaises(runner.Stop):
             self.preflight(history={})
 
-    def test_preflight_detects_any_submission_today(self):
-        _, _, allowed = self.preflight(history={'submissions_dump':[{'id':'1','titleSlug':'other-problem','timestamp':str(int(self.now.timestamp()))}]})
+    def test_preflight_detects_accepted_submission_today(self):
+        _, _, allowed = self.preflight(history={'submissions_dump':[{'id':'1','titleSlug':'other-problem','statusDisplay':'Accepted','timestamp':str(int(self.now.timestamp()))}]})
         self.assertFalse(allowed)
 
     def test_legacy_ist_skip_rechecked_once_and_preserved_on_failure(self):

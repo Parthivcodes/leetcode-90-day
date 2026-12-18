@@ -88,3 +88,11 @@
 88|assert(s.decodeString("3[a2[c]]")=="accaccacc");
 89|vector<int>a{1,2,3,4,5},b{4,5,3,2,1},c{4,3,5,1,2};assert(s.validateStackSequences(a,b));assert(!s.validateStackSequences(a,c));
 90|assert(s.minRemoveToMakeValid("lee(t(c)o)de)")=="lee(t(c)o)de");assert(s.minRemoveToMakeValid("))((")=="");
+91|assert(s.sum(-4, 2) == -2);
+92|assert(s.smallestEvenMultiple(5)==10 && s.smallestEvenMultiple(6)==6);
+93|assert(s.convertTemperature(0)==vector<double>({273.15,32}));
+94|assert(s.sumOfMultiples(15)==81);
+95|assert(s.pivotInteger(8)==6 && s.pivotInteger(4)==-1);
+96|assert(s.addDigits(38)==2 && s.addDigits(0)==0);
+97|assert(s.subtractProductAndSum(234)==15);
+98|assert(s.numberOfSteps(14)==6 && s.numberOfSteps(0)==0);
