@@ -1,5 +1,7 @@
 """An extendable queue, one accepted submission per UTC day, no repeated problems."""
 import argparse
+import continuation
+import itertools
 import base64
 import hashlib
 import json
@@ -138,9 +140,9 @@ class LeetCode:
         used, ids = set(), set()
         today = pending = False
         # Exhaust all pages, not only recent/accepted submissions. Fail closed
-        # if history is unavailable, malformed, repeats, or exceeds the bound.
+        # if history is unavailable, malformed, repeats, or repeats IDs.
         offset = 0
-        for _ in range(500):
+        while True:
             history = self.graphql('query($offset:Int!){submissionList(offset:$offset,limit:100){hasNext submissions{id timestamp titleSlug statusDisplay}}}', {'offset': offset}).get('submissionList')
             if not isinstance(history, dict) or not isinstance(history.get('hasNext'), bool):
                 raise Stop('Complete submission history could not be verified.')
@@ -169,10 +171,10 @@ class LeetCode:
                     raise Stop('Pending or unknown verdict in history. Check again on the next run.')
                 return used, today
             offset += len(submissions)
-        raise Stop('Submission history exceeds 500 pages; selection blocked rather than risking a repeat.')
+
 
     def question_details(self, problem):
-        question = self.graphql('query($slug:String!){question(titleSlug:$slug){questionId questionFrontendId titleSlug status difficulty isPaidOnly codeSnippets{langSlug code}}}', {'slug': problem['slug']})['question']
+        question = self.graphql('query($slug:String!){question(titleSlug:$slug){questionId questionFrontendId titleSlug content status difficulty isPaidOnly codeSnippets{langSlug code}}}', {'slug': problem['slug']})['question']
         if question is None:
             raise Ineligible('Question unavailable.')
         if question.get('titleSlug') != problem['slug'] or str(question.get('questionFrontendId')) != str(problem['number']):
@@ -191,7 +193,8 @@ class LeetCode:
         if today:
             return None, None, False
         used = set(used) | history
-        for problem in plan:
+        extra = continuation.candidates(self, ROOT, used | {p['slug'] for p in plan}, len(plan)) if getattr(self, 'ongoing', False) else ()
+        for problem in itertools.chain(plan, extra):
             if problem['slug'] in used:
                 continue
             try:
@@ -203,7 +206,7 @@ class LeetCode:
             if question['status'] is not None:
                 continue
             return problem, question, True
-        raise Stop('No unsubmitted prepared problems remain. Add new easy/medium solutions to roadmap.json; the schedule remains enabled.')
+        raise Stop('No unsubmitted prepared problems or eligible catalog entries remain. The next scheduled run will check again.')
 
     def submit_once(self, question, problem, code):
         headers = {**self.headers, 'Referer': f"https://leetcode.com/problems/{problem['slug']}/"}
@@ -320,7 +323,15 @@ def run_live(config, plan, now, lc, ledger, manual=False):
                   'status': 'reserved' if allowed else 'skipped-existing-submission',
                   'verified_accepted': not allowed, 'rejected_attempts': rejected.copy()}
         if allowed:
-            code = (ROOT / problem['solution']).read_text()
+            if 'rotation_next' in problem:
+                code = continuation.generate(question)
+                record.update(rotation_next=problem['rotation_next'], topic=problem['topic'])
+                _, completed = lc.submission_history(config['username'], datetime.now(timezone.utc))
+                if completed:
+                    print('Accepted during generation. No submission sent.')
+                    return
+            else:
+                code = (ROOT / problem['solution']).read_text()
             record.update(day=problem['day'], slug=problem['slug'],
                           code_sha256=hashlib.sha256(code.encode()).hexdigest())
         elapsed = timedelta(seconds=time.monotonic() - started)
@@ -390,6 +401,7 @@ def main():
     now = datetime.now(timezone.utc)
     if args.mode == 'preflight':
         lc = LeetCode(os.environ.get('LEETCODE_SESSION'), os.environ.get('LEETCODE_CSRF_TOKEN'))
+        lc.ongoing = bool(config.get('rotation'))
         diagnose_session(os.environ.get('LEETCODE_SESSION'), now)
         diagnose_public_access()
         problem, _, allowed = lc.next_problem(config['username'], plan, now, previously_reserved())
@@ -405,6 +417,7 @@ def main():
         return
     lc = LeetCode(os.environ.get('LEETCODE_SESSION'), os.environ.get('LEETCODE_CSRF_TOKEN'))
     diagnose_session(os.environ.get('LEETCODE_SESSION'), now)
+    lc.ongoing = bool(config.get('rotation'))
     run_live(config, plan, now, lc, ledger, manual=os.environ.get('GITHUB_EVENT_NAME') == 'workflow_dispatch')
 
 if __name__ == '__main__':

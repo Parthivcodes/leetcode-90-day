@@ -5,5 +5,50 @@
   "start_date": null,
   "end_date": null,
   "repeat_policy": "never-resubmit",
-  "sequence_source": "roadmap.json (ordered, extendable queue)"
+  "sequence_source": "roadmap.json (ordered, extendable queue)",
+  "rotation": [
+    {
+      "topic": "Linked Lists",
+      "count": 20,
+      "tags": [
+        "linked-list"
+      ]
+    },
+    {
+      "topic": "Hashing",
+      "count": 20,
+      "tags": [
+        "hash-table"
+      ]
+    },
+    {
+      "topic": "Arrays",
+      "count": 20,
+      "tags": [
+        "array"
+      ]
+    },
+    {
+      "topic": "Strings",
+      "count": 15,
+      "tags": [
+        "string"
+      ]
+    },
+    {
+      "topic": "Stacks and Queues",
+      "count": 15,
+      "tags": [
+        "stack",
+        "queue"
+      ]
+    },
+    {
+      "topic": "Math",
+      "count": 8,
+      "tags": [
+        "math"
+      ]
+    }
+  ]
 }

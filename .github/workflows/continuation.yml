@@ -1,0 +1,29 @@
+name: Check ongoing practice without submitting
+on:
+  workflow_dispatch:
+  push:
+    paths: ['continuation.py', '.github/workflows/continuation.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Find a new problem and generate a class without account credentials
+        run: |
+          python3 -u - <<'PY'
+          import runner, continuation
+          client = runner.LeetCode.__new__(runner.LeetCode)
+          client.headers = {'User-Agent':'leetcode-90-day/1.0', 'Referer':'https://leetcode.com/'}
+          plan = runner.load_plan()
+          used = {p['slug'] for p in plan} | runner.previously_reserved()
+          problem = next(continuation.candidates(client, runner.ROOT, used, len(plan)))
+          print(problem)
+          question = client.question_details(problem)
+          code = continuation.generate(question)
+          print('Generated C++ characters', len(code))
+          PY
