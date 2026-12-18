@@ -131,8 +131,10 @@ class LeetCode:
 
     def submission_history(self, username, now, rejected_ids=()):
         status = self.graphql('{ userStatus { isSignedIn username } }')['userStatus']
-        if not status or status.get('isSignedIn') is not True or status.get('username', '').lower() != username.lower():
-            raise Stop('LeetCode session is expired or belongs to a different username.')
+        if not status or status.get('isSignedIn') is not True:
+            raise Stop('LeetCode is signed out. Refresh LEETCODE_SESSION and LEETCODE_CSRF_TOKEN together in Actions secrets.')
+        if (status.get('username') or '').lower() != username.lower():
+            raise Stop('Signed in to a different LeetCode account. Check config.json and refresh both Actions secrets.')
         used, ids = set(), set()
         today = pending = False
         # Exhaust all pages, not only recent/accepted submissions. Fail closed
@@ -354,9 +356,13 @@ def diagnose_session(session, now):
         encoded = session.split('.')[1]
         claims = json.loads(base64.urlsafe_b64decode(encoded + '=' * (-len(encoded) % 4)))
         expiry = datetime.fromtimestamp(int(claims['exp']), timezone.utc)
-    except (IndexError, KeyError, ValueError, TypeError, AttributeError):
+    except (IndexError, KeyError, ValueError, TypeError, AttributeError, OverflowError, OSError):
         print('Saved session expiry is not readable; authenticated check is required.')
         return
+    if now >= expiry:
+        print('::warning::Saved LeetCode session has passed its declared expiry. Refresh both Actions secrets.')
+    elif expiry - now <= timedelta(days=5):
+        print('::warning::LeetCode session expires within five days. Update both Actions secrets before it expires.')
     print(f'Saved session declared expiry: {expiry.isoformat()}; expired: {now >= expiry}. Signature not verified.')
 
 def diagnose_public_access():
@@ -398,6 +404,7 @@ def main():
         audit_previous_day(config, plan, now, ledger)
         return
     lc = LeetCode(os.environ.get('LEETCODE_SESSION'), os.environ.get('LEETCODE_CSRF_TOKEN'))
+    diagnose_session(os.environ.get('LEETCODE_SESSION'), now)
     run_live(config, plan, now, lc, ledger, manual=os.environ.get('GITHUB_EVENT_NAME') == 'workflow_dispatch')
 
 if __name__ == '__main__':
