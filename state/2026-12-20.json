@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-20",
+  "at": "2026-12-20T09:14:20.323231+00:00",
+  "calendar_timezone": "UTC",
+  "status": "reserved",
+  "verified_accepted": false,
+  "rejected_attempts": [],
+  "day": 82,
+  "slug": "number-of-recent-calls",
+  "code_sha256": "90c8ac109532b826f091eb6b87553acfdd16d3cd9b4373db81d61c3653f509e4"
+}
