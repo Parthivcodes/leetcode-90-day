@@ -2,10 +2,11 @@
   "date": "2026-12-21",
   "at": "2026-12-21T10:22:27.493665+00:00",
   "calendar_timezone": "UTC",
-  "status": "reserved",
+  "status": "submitted",
   "verified_accepted": false,
   "rejected_attempts": [],
   "day": 83,
   "slug": "min-stack",
-  "code_sha256": "b1678c6844aa8eab633d361e52c40e67552af3d6a04782ebc73ec8eabace2037"
+  "code_sha256": "b1678c6844aa8eab633d361e52c40e67552af3d6a04782ebc73ec8eabace2037",
+  "submission_id": 2221774504
 }
