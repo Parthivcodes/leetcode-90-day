@@ -2,11 +2,15 @@
   "date": "2026-12-22",
   "at": "2026-12-22T03:50:07.300491+00:00",
   "calendar_timezone": "UTC",
-  "status": "submitted",
+  "status": "accepted",
   "verified_accepted": false,
   "rejected_attempts": [],
   "day": 85,
   "slug": "daily-temperatures",
   "code_sha256": "ef7110bb3731e62c674725d7459df1a46d09c4f700fc96ae453a87d50409cc21",
-  "submission_id": 2222244070
+  "submission_id": 2222244070,
+  "verdict": {
+    "status_code": 10,
+    "status_msg": "Accepted"
+  }
 }
