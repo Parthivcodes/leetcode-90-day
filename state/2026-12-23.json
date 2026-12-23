@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-23",
+  "at": "2026-12-23T03:15:35.531213+00:00",
+  "calendar_timezone": "UTC",
+  "status": "reserved",
+  "verified_accepted": false,
+  "rejected_attempts": [],
+  "day": 86,
+  "slug": "next-greater-element-ii",
+  "code_sha256": "bcf8aa741b476e6309f94d8b0027cd736e01104cef1e3ad56b6ab10400e064b8"
+}
