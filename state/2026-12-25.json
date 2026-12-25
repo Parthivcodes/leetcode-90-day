@@ -2,11 +2,15 @@
   "date": "2026-12-25",
   "at": "2026-12-25T10:13:54.421047+00:00",
   "calendar_timezone": "UTC",
-  "status": "submitted",
+  "status": "accepted",
   "verified_accepted": false,
   "rejected_attempts": [],
   "day": 88,
   "slug": "decode-string",
   "code_sha256": "dda665e8d6a1dd0affa612d66d82074947c8489a9bb2718ab5386330513ad68b",
-  "submission_id": 2224487665
+  "submission_id": 2224487665,
+  "verdict": {
+    "status_code": 10,
+    "status_msg": "Accepted"
+  }
 }
