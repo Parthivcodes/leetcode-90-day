@@ -2,11 +2,15 @@
   "date": "2026-12-26",
   "at": "2026-12-26T09:43:02.929432+00:00",
   "calendar_timezone": "UTC",
-  "status": "submitted",
+  "status": "accepted",
   "verified_accepted": false,
   "rejected_attempts": [],
   "day": 90,
   "slug": "minimum-remove-to-make-valid-parentheses",
   "code_sha256": "3cd2f0bfa2d073c72c508c2173c21775d51e789d3d0aa35bb5848b9cb39bfcc6",
-  "submission_id": 2225083330
+  "submission_id": 2225083330,
+  "verdict": {
+    "status_code": 10,
+    "status_msg": "Accepted"
+  }
 }
