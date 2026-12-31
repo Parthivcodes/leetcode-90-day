@@ -2,11 +2,15 @@
   "date": "2026-12-31",
   "at": "2026-12-31T03:37:10.771721+00:00",
   "calendar_timezone": "UTC",
-  "status": "submitted",
+  "status": "accepted",
   "verified_accepted": false,
   "rejected_attempts": [],
   "day": 95,
   "slug": "find-the-pivot-integer",
   "code_sha256": "6322e26cb31b025c36e8da65647b008566b523a695a8c17a3ea2c1e54b0c0dcb",
-  "submission_id": 2228552839
+  "submission_id": 2228552839,
+  "verdict": {
+    "status_code": 10,
+    "status_msg": "Accepted"
+  }
 }
